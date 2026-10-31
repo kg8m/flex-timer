@@ -533,6 +533,8 @@ details[open] > .list-summary::before {
   display: grid;
   grid-template-columns: 137px 94px;
   gap: 8px;
+  /* Keep Set level with the Archived At time, not its date line */
+  align-items: end;
 }
 
 .timer.list-header {
@@ -642,8 +644,9 @@ details[open] > .list-summary::before {
   font-weight: 700;
 }
 
-/* Date line shown above Ends At only when it isn't today, so today vs.
-   another day reads at a glance without widening the column. */
+/* Date line shown above Ends At/Archived At only when it isn't today,
+   so today vs. another day reads at a glance without widening the
+   column. */
 .when-date {
   font-size: 0.75em;
   font-weight: 400;

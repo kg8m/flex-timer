@@ -213,12 +213,13 @@
     }
 
     /**
-     * Short date shown above cross-day "Ends At" times: month/day with
-     * weekday, or year/month/day without weekday when the year differs
-     * from `now`'s. Year and weekday together (e.g. en-US
-     * "Wed, 08/04/2027", 98.9px at the wide layout's 12px) don't fit the
-     * fixed-width Ends At column (94px), and a different year is rare
-     * enough that the weekday is the better one to drop.
+     * Short date shown above "Ends At"/"Archived At" times that aren't
+     * today: month/day with weekday, or year/month/day without weekday
+     * when the year differs from `now`'s. Year and weekday together
+     * (e.g. en-US "Wed, 08/04/2027", 98.9px at the wide layout's 12px)
+     * don't fit the fixed-width Ends At/Archived At columns (94px), and
+     * a different year is rare enough that the weekday is the better
+     * one to drop.
      *
      * @param {number} ts
      * @param {number} now - epoch ms.
@@ -2233,16 +2234,20 @@
 
   /**
    * Builds a single Archived row's markup. Archived rows have no live
-   * countdown, so unlike ActiveRow/TrashRow there's no tick()-side
-   * patch step — renderArchived() rebuilding on any structural change
-   * is enough.
+   * countdown, so unlike ActiveRow/TrashRow, tick() only patches them
+   * when the day rolls over (to toggle Archived At's date line) —
+   * otherwise renderArchived() rebuilding on any structural change is
+   * enough.
    */
   const ArchivedRow = {
     /**
      * @param {ArchivedTimer} t
+     * @param {number} now - epoch ms.
      * @returns {string}
      */
-    html(t) {
+    html(t, now) {
+      const crossDay = !Clock.isSameDay(t.archivedAt, now);
+
       return html`
         <div class="title">
           <div class="title-main">
@@ -2254,7 +2259,12 @@
         </div>
         <div class="set-archived">
           <div class="set">${formatTimerLabel(t)}</div>
-          <div class="when">${toTime(t.archivedAt)}</div>
+          <div class="when">
+            <div class="when-date" ${crossDay ? "" : "hidden"}>
+              ${crossDay ? toShortDate(t.archivedAt, now) : ""}
+            </div>
+            <div class="when-time">${toTime(t.archivedAt)}</div>
+          </div>
         </div>
         <div class="controls">
           <button
@@ -2286,6 +2296,20 @@
           </button>
         </div>
       `;
+    },
+
+    /**
+     * Same date-line toggle as ActiveRow.patch(), for day rollovers.
+     *
+     * @param {Element} row
+     * @param {ArchivedTimer} t
+     * @param {number} now - epoch ms.
+     */
+    patch(row, t, now) {
+      const whenDateEl = $(".set-archived .when-date", row);
+      const crossDay = !Clock.isSameDay(t.archivedAt, now);
+      whenDateEl.hidden = !crossDay;
+      whenDateEl.textContent = crossDay ? toShortDate(t.archivedAt, now) : "";
     },
   };
 
@@ -2326,7 +2350,7 @@
       }
 
       row.className = "timer archive-row";
-      row.innerHTML = ArchivedRow.html(t);
+      row.innerHTML = ArchivedRow.html(t, Date.now());
 
       archiveListEl.appendChild(row);
     }
@@ -3311,6 +3335,9 @@
     setTimeout(tick, computeNextTickDelay(Date.now()));
   }
 
+  /** When the previous tick ran, to detect day rollovers in tick(). */
+  let lastTickAt = Date.now();
+
   /**
    * Updates remaining times and detects completion for the current
    * tick, then reschedules the next one via `scheduleTick`.
@@ -3318,6 +3345,23 @@
   function tick() {
     let changed = false;
     const now = Date.now();
+
+    // Archived rows aren't patched every tick (nothing in them counts
+    // down), so only refresh their date lines once the day changes.
+    // Patched rather than re-rendered so an open Edit form survives.
+    if (!Clock.isSameDay(lastTickAt, now)) {
+      [...archiveListEl.children].forEach((row) => {
+        if (row.classList.contains("editing")) return;
+
+        const id = Number(row.dataset.id);
+        const t = archived.find((x) => x.id === id);
+        if (!t) return;
+
+        ArchivedRow.patch(row, t, now);
+      });
+    }
+    lastTickAt = now;
+
     for (const t of timers) {
       if (!t.paused && !t.notified && now >= t.endAt) {
         t.notified = true;
