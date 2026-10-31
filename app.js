@@ -213,18 +213,26 @@
     }
 
     /**
-     * Date with weekday, for tooltips on cross-day "Ends At" times.
+     * Short date shown above cross-day "Ends At" times: month/day with
+     * weekday, or year/month/day without weekday when the year differs
+     * from `now`'s. Year and weekday together (e.g. en-US
+     * "Wed, 08/04/2027", 98.9px at the wide layout's 12px) don't fit the
+     * fixed-width Ends At column (94px), and a different year is rare
+     * enough that the weekday is the better one to drop.
      *
      * @param {number} ts
+     * @param {number} now - epoch ms.
      * @returns {string}
      */
-    function toDateWithWeekday(ts) {
-      return new Date(ts).toLocaleDateString([], {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        weekday: "short",
-      });
+    function toShortDate(ts, now) {
+      const sameYear =
+        new Date(ts).getFullYear() === new Date(now).getFullYear();
+      return new Date(ts).toLocaleDateString(
+        [],
+        sameYear
+          ? { month: "2-digit", day: "2-digit", weekday: "short" }
+          : { year: "numeric", month: "2-digit", day: "2-digit" },
+      );
     }
 
     /**
@@ -339,7 +347,7 @@
     return {
       toTime,
       isSameDay,
-      toDateWithWeekday,
+      toShortDate,
       WEEKDAY_LABELS,
       WEEKDAY_DISPLAY_ORDER,
       daysOfWeekLabel,
@@ -494,7 +502,7 @@
   // unlike these two, its name alone doesn't convey what it does without
   // the Duration. prefix for context.
   const toTime = Clock.toTime;
-  const toDateWithWeekday = Clock.toDateWithWeekday;
+  const toShortDate = Clock.toShortDate;
 
   /**
    * The target time for "time" mode, or the configured duration for
@@ -1830,13 +1838,13 @@
             ? SnoozeForm.html()
             : html`
                 <div class="when-remain">
-                  <div
-                    class="when ${t.snoozed ? "snoozed" : ""}"
-                    ${vm.crossDay
-                      ? `data-tooltip="${toDateWithWeekday(t.endAt)}" aria-label="${toDateWithWeekday(t.endAt)} — ${toTime(t.endAt)}"`
-                      : ""}
-                  >
-                    ${t.paused ? "--:--:--" : toTime(t.endAt)}
+                  <div class="when ${t.snoozed ? "snoozed" : ""}">
+                    <div class="when-date" ${vm.crossDay ? "" : "hidden"}>
+                      ${vm.crossDay ? toShortDate(t.endAt, now) : ""}
+                    </div>
+                    <div class="when-time">
+                      ${t.paused ? "--:--:--" : toTime(t.endAt)}
+                    </div>
                   </div>
                   <div class="remain">
                     ${Duration.humanize(clamp0(vm.remaining))}
@@ -1941,24 +1949,17 @@
        */
       patch(row, t, now) {
         const remainEl = $(".remain", row);
-        const whenEl = $(".when-remain .when", row);
+        const whenDateEl = $(".when-remain .when-date", row);
         const statusEl = $(".status", row);
         const statusIconEl = $(".status-icon", statusEl);
         const statusTextEl = $(".status-text", statusEl);
 
         const vm = computeViewModel(t, now);
 
-        if (vm.crossDay) {
-          const dateLabel = toDateWithWeekday(t.endAt);
-          whenEl.setAttribute("data-tooltip", dateLabel);
-          whenEl.setAttribute(
-            "aria-label",
-            `${dateLabel} — ${toTime(t.endAt)}`,
-          );
-        } else {
-          whenEl.removeAttribute("data-tooltip");
-          whenEl.removeAttribute("aria-label");
-        }
+        // Toggled here (not just in html()) so the date line appears or
+        // disappears as the day rolls over between structural renders.
+        whenDateEl.hidden = !vm.crossDay;
+        whenDateEl.textContent = vm.crossDay ? toShortDate(t.endAt, now) : "";
 
         function setStatus(text, statusClass) {
           statusEl.setAttribute("aria-label", text);

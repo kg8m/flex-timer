@@ -516,6 +516,8 @@ details[open] > .list-summary::before {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  /* Keep Remaining level with the Ends At time, not its date line */
+  align-items: end;
 }
 
 /* Same reasoning as .when-remain, applied to the archive list's
@@ -638,6 +640,13 @@ details[open] > .list-summary::before {
 .when.snoozed {
   color: var(--snoozed);
   font-weight: 700;
+}
+
+/* Date line shown above Ends At only when it isn't today, so today vs.
+   another day reads at a glance without widening the column. */
+.when-date {
+  font-size: 0.75em;
+  font-weight: 400;
 }
 
 /* Desktop: text label. Narrow (see media query below): icon only. */
