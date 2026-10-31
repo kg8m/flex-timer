@@ -646,10 +646,16 @@ details[open] > .list-summary::before {
 
 /* Date line shown above Ends At/Archived At only when it isn't today,
    so today vs. another day reads at a glance without widening the
-   column. */
+   column. The negative margin-bottom cancels the half-leading below the
+   date ((1.5 line-height - 1) / 2 = 0.25em) so it groups with its time:
+   at the narrow layout, the date-to-time ink gap shrinks from 8.8px to
+   6.2px, versus 12.7px from the time to the Remaining stacked below it.
+   The half-leading above is kept so that, in the narrow Archive layout,
+   the date doesn't drift toward the Set label stacked above it. */
 .when-date {
   font-size: 0.75em;
   font-weight: 400;
+  margin-bottom: -0.25em;
 }
 
 /* Desktop: text label. Narrow (see media query below): icon only. */
