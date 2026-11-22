@@ -10,6 +10,29 @@
   --paused: #f97316;
   --snoozed: #38bdf8;
   --border: #1f2937;
+
+  --placeholder: #6b7280;
+  --hover-bg: rgba(156, 163, 175, 0.12);
+  --accent-bg: rgba(34, 197, 94, 0.12);
+  --accent-bg-strong: rgba(34, 197, 94, 0.22);
+  --stuck-bg: rgba(17, 24, 39, 0.75);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --shadow: rgba(0, 0, 0, 0.4);
+  --shadow-strong: rgba(0, 0, 0, 0.5);
+
+  --control-bg: #0b1220;
+  --control-hover-bg: #111a2e;
+  --primary-from: #0ea5e9;
+  --primary-to: #06b6d4;
+  --primary-border: #0369a1;
+  --primary-fg: black;
+  --danger-border: #7f1d1d;
+  --danger-fg: #fecaca;
+  --danger-hover-bg: rgba(127, 29, 29, 0.15);
+  --danger-hover-border: #b91c1c;
+  --warn-hover-bg: rgba(249, 115, 22, 0.15);
+  --neutral-hover-bg: rgba(156, 163, 175, 0.08);
+  --neutral-hover-border: #c4ccd6;
 }
 
 html,
@@ -84,7 +107,7 @@ h1 {
   border-radius: 12px;
   padding: 6px;
   gap: 2px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 12px var(--shadow);
 }
 
 .app-menu.open .app-menu-popover {
@@ -106,11 +129,11 @@ h1 {
 }
 
 .app-menu-popover button:hover {
-  background: rgba(156, 163, 175, 0.12);
+  background: var(--hover-bg);
 }
 
 .app-menu.open > button {
-  background: rgba(156, 163, 175, 0.12);
+  background: var(--hover-bg);
 }
 
 #import-dialog {
@@ -124,7 +147,7 @@ h1 {
 }
 
 #import-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--backdrop);
 }
 
 #import-dialog h2 {
@@ -161,10 +184,10 @@ h1 {
 }
 
 .sticky-form.stuck {
-  background: rgba(17, 24, 39, 0.75);
+  background: var(--stuck-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 12px var(--shadow-strong);
 }
 
 .row {
@@ -270,7 +293,7 @@ h1 {
 .weekday-toggle-row input[type="checkbox"]:checked + label {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgba(34, 197, 94, 0.12);
+  background: var(--accent-bg);
 }
 
 .weekday-toggle-row input[type="checkbox"]:focus-visible + label {
@@ -303,14 +326,14 @@ button {
   height: 40px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: #0b1220;
+  background: var(--control-bg);
   color: var(--fg);
   padding: 0 12px;
   white-space: nowrap;
 }
 
 input::placeholder {
-  color: #6b7280;
+  color: var(--placeholder);
 }
 
 button {
@@ -322,7 +345,7 @@ button {
 }
 
 button:hover {
-  background: #111a2e;
+  background: var(--control-hover-bg);
 }
 
 /* Icons are inline SVG (see icon() in the script); align them like text
@@ -332,9 +355,9 @@ svg {
 }
 
 button.primary {
-  background: linear-gradient(180deg, #0ea5e9, #06b6d4);
-  border: 1px solid #0369a1;
-  color: black;
+  background: linear-gradient(180deg, var(--primary-from), var(--primary-to));
+  border: 1px solid var(--primary-border);
+  color: var(--primary-fg);
   font-weight: 700;
 }
 
@@ -344,13 +367,13 @@ button.primary:hover {
 
 button.danger {
   background: transparent;
-  border-color: #7f1d1d;
-  color: #fecaca;
+  border-color: var(--danger-border);
+  color: var(--danger-fg);
 }
 
 button.danger:hover {
-  background: rgba(127, 29, 29, 0.15);
-  border-color: #b91c1c;
+  background: var(--danger-hover-bg);
+  border-color: var(--danger-hover-border);
 }
 
 button.accent {
@@ -360,7 +383,7 @@ button.accent {
 }
 
 button.accent:hover {
-  background: rgba(34, 197, 94, 0.12);
+  background: var(--accent-bg);
 }
 
 button.warn {
@@ -370,7 +393,7 @@ button.warn {
 }
 
 button.warn:hover {
-  background: rgba(249, 115, 22, 0.15);
+  background: var(--warn-hover-bg);
 }
 
 button.neutral {
@@ -380,8 +403,8 @@ button.neutral {
 }
 
 button.neutral:hover {
-  background: rgba(156, 163, 175, 0.08);
-  border-color: #c4ccd6;
+  background: var(--neutral-hover-bg);
+  border-color: var(--neutral-hover-border);
 }
 
 /* Icon-only action buttons (Pause/Resume/Restart/Archive/Delete/Restore),
@@ -603,7 +626,7 @@ details[open] > .list-summary::before {
   font-size: 11px;
   font-weight: 500;
   color: var(--accent);
-  background: rgba(34, 197, 94, 0.12);
+  background: var(--accent-bg);
   border-radius: 999px;
   padding: 1px 8px;
   cursor: pointer;
@@ -611,7 +634,7 @@ details[open] > .list-summary::before {
 }
 
 .tag:hover {
-  background: rgba(34, 197, 94, 0.22);
+  background: var(--accent-bg-strong);
 }
 
 .when,
@@ -706,7 +729,7 @@ details[open] > .list-summary::before {
   border-radius: 12px;
   padding: 6px;
   gap: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 12px var(--shadow);
 }
 
 .row-menu.open .row-menu-popover {
@@ -716,7 +739,7 @@ details[open] > .list-summary::before {
 /* Make the open state obvious at a glance, matching the neutral
    (non-accent) hover tint already used for .tag-filter-chip. */
 .row-menu.open > button {
-  background: rgba(156, 163, 175, 0.12);
+  background: var(--hover-bg);
 }
 
 /* Inline edit form that replaces a row's normal content, spanning all
@@ -871,17 +894,17 @@ details[open] > .list-summary::before {
 
 .tag-filter-chip:hover {
   border-color: var(--muted);
-  background: rgba(156, 163, 175, 0.12);
+  background: var(--hover-bg);
 }
 
 .tag-filter-chip.active {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgba(34, 197, 94, 0.12);
+  background: var(--accent-bg);
 }
 
 .tag-filter-chip.active:hover {
-  background: rgba(34, 197, 94, 0.22);
+  background: var(--accent-bg-strong);
 }
 
 .tag-filter-clear {
@@ -894,7 +917,7 @@ details[open] > .list-summary::before {
 }
 
 .tag-filter-clear:hover {
-  background: rgba(156, 163, 175, 0.12);
+  background: var(--hover-bg);
   border-radius: 6px;
 }
 
@@ -924,7 +947,7 @@ details[open] > .list-summary::before {
 }
 
 .tag-filter-toggle:hover {
-  background: rgba(156, 163, 175, 0.12);
+  background: var(--hover-bg);
   border-radius: 6px;
 }
 
@@ -995,7 +1018,7 @@ details[open] > .list-summary::before {
 }
 
 .tag-filter-chips.collapsed ~ .tag-filter-toggle:hover::after {
-  background: rgba(156, 163, 175, 0.12);
+  background: var(--hover-bg);
 }
 
 .sr-only {
@@ -1030,7 +1053,7 @@ details[open] > .list-summary::before {
   border-radius: 6px;
   font-size: 12px;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 12px var(--shadow);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.1s ease;
