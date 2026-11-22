@@ -1,38 +1,48 @@
 :root {
-  color-scheme: dark;
-  --bg: #0f172a;
-  --fg: #e5e7eb;
-  --muted: #9ca3af;
-  --card: #111827;
-  --accent: #22c55e;
-  --danger: #ef4444;
-  --ok: #22c55e;
-  --paused: #f97316;
-  --snoozed: #38bdf8;
-  --border: #1f2937;
+  color-scheme: light dark;
+  /* light-dark(<light>, <dark>): follows the OS setting via color-scheme */
+  --bg: light-dark(#f8fafc, #0f172a);
+  --fg: light-dark(#111827, #e5e7eb);
+  --muted: light-dark(#6b7280, #9ca3af);
+  --card: light-dark(#ffffff, #111827);
+  --accent: light-dark(#166534, #22c55e);
+  --danger: light-dark(#dc2626, #ef4444);
+  --ok: light-dark(#15803d, #22c55e);
+  --paused: light-dark(#c2410c, #f97316);
+  --snoozed: light-dark(#0369a1, #38bdf8);
+  --border: light-dark(#e5e7eb, #1f2937);
 
-  --placeholder: #6b7280;
-  --hover-bg: rgba(156, 163, 175, 0.12);
+  --placeholder: light-dark(#9ca3af, #6b7280);
+  --hover-bg: light-dark(rgba(107, 114, 128, 0.12), rgba(156, 163, 175, 0.12));
   --accent-bg: rgba(34, 197, 94, 0.12);
   --accent-bg-strong: rgba(34, 197, 94, 0.22);
-  --stuck-bg: rgba(17, 24, 39, 0.75);
-  --backdrop: rgba(0, 0, 0, 0.6);
-  --shadow: rgba(0, 0, 0, 0.4);
-  --shadow-strong: rgba(0, 0, 0, 0.5);
+  --stuck-bg: light-dark(rgba(255, 255, 255, 0.75), rgba(17, 24, 39, 0.75));
+  --backdrop: light-dark(rgba(15, 23, 42, 0.4), rgba(0, 0, 0, 0.6));
+  --shadow: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4));
+  --shadow-strong: light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.5));
 
-  --control-bg: #0b1220;
-  --control-hover-bg: #111a2e;
-  --primary-bg: rgba(14, 165, 233, 0.15);
-  --primary-hover-bg: rgba(14, 165, 233, 0.25);
-  --primary-border: #0ea5e9;
-  --primary-fg: #7dd3fc;
-  --danger-border: #7f1d1d;
-  --danger-fg: #fecaca;
-  --danger-hover-bg: rgba(127, 29, 29, 0.15);
-  --danger-hover-border: #b91c1c;
-  --warn-hover-bg: rgba(249, 115, 22, 0.15);
-  --neutral-hover-bg: rgba(156, 163, 175, 0.08);
-  --neutral-hover-border: #c4ccd6;
+  --control-bg: light-dark(#f8fafc, #0b1220);
+  --control-hover-bg: light-dark(#f1f5f9, #111a2e);
+  --primary-bg: light-dark(#e0f2fe, rgba(14, 165, 233, 0.15));
+  --primary-hover-bg: light-dark(#bae6fd, rgba(14, 165, 233, 0.25));
+  --primary-border: light-dark(#7dd3fc, #0ea5e9);
+  --primary-fg: light-dark(#075985, #7dd3fc);
+  /* Icon-only buttons need only 3:1 against the background, so they can
+     use a brighter green than --accent, which also colors text. */
+  --accent-icon: light-dark(#16a34a, #22c55e);
+  --danger-border: light-dark(#fca5a5, #7f1d1d);
+  --danger-fg: light-dark(#b91c1c, #fecaca);
+  --danger-hover-bg: light-dark(
+    rgba(220, 38, 38, 0.08),
+    rgba(127, 29, 29, 0.15)
+  );
+  --danger-hover-border: light-dark(#dc2626, #b91c1c);
+  --warn-hover-bg: light-dark(rgba(194, 65, 12, 0.1), rgba(249, 115, 22, 0.15));
+  --neutral-hover-bg: light-dark(
+    rgba(107, 114, 128, 0.08),
+    rgba(156, 163, 175, 0.08)
+  );
+  --neutral-hover-border: light-dark(#374151, #c4ccd6);
 }
 
 html,
@@ -420,6 +430,11 @@ button.neutral:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.controls button.accent {
+  border-color: var(--accent-icon);
+  color: var(--accent-icon);
 }
 
 .help {
