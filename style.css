@@ -22,10 +22,10 @@
 
   --control-bg: #0b1220;
   --control-hover-bg: #111a2e;
-  --primary-from: #0ea5e9;
-  --primary-to: #06b6d4;
-  --primary-border: #0369a1;
-  --primary-fg: black;
+  --primary-bg: rgba(14, 165, 233, 0.15);
+  --primary-hover-bg: rgba(14, 165, 233, 0.25);
+  --primary-border: #0ea5e9;
+  --primary-fg: #7dd3fc;
   --danger-border: #7f1d1d;
   --danger-fg: #fecaca;
   --danger-hover-bg: rgba(127, 29, 29, 0.15);
@@ -355,14 +355,14 @@ svg {
 }
 
 button.primary {
-  background: linear-gradient(180deg, var(--primary-from), var(--primary-to));
+  background: var(--primary-bg);
   border: 1px solid var(--primary-border);
   color: var(--primary-fg);
   font-weight: 700;
 }
 
 button.primary:hover {
-  filter: brightness(1.1);
+  background: var(--primary-hover-bg);
 }
 
 button.danger {
