@@ -31,14 +31,13 @@
           <button
             class="neutral"
             id="app-menu-toggle"
-            aria-haspopup="true"
-            aria-expanded="false"
+            popovertarget="app-menu-popover"
             type="button"
             data-icon="more-vertical"
           >
             <span class="sr-only">Menu</span>
           </button>
-          <div class="app-menu-popover">
+          <div class="app-menu-popover" id="app-menu-popover" popover>
             <button
               id="export-data"
               type="button"

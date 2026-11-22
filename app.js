@@ -1899,13 +1899,12 @@
                       data-act="toggle-menu"
                       data-tooltip="More actions"
                       aria-label="More actions"
-                      aria-haspopup="true"
-                      aria-expanded="false"
+                      popovertarget="row-menu-${t.id}"
                       type="button"
                     >
                       ${icon("more-vertical")}
                     </button>
-                    <div class="row-menu-popover">
+                    <div class="row-menu-popover" id="row-menu-${t.id}" popover>
                       ${restartButton(vm)} ${snoozeButton(vm)}
                       <button
                         class="neutral"
@@ -2724,13 +2723,6 @@
       }
     },
 
-    /** @param {Element} button */
-    toggleMenu(button) {
-      const menu = button.closest(".row-menu");
-      const isOpen = menu?.classList.toggle("open");
-      button.setAttribute("aria-expanded", String(!!isOpen));
-    },
-
     deleteAll() {
       for (const t of timers) {
         moveToTrash(t);
@@ -2782,8 +2774,6 @@
       ActiveActions.cancelSnooze();
     } else if (act === "confirm-snooze" && t) {
       ActiveActions.confirmSnooze(row, t);
-    } else if (act === "toggle-menu") {
-      ActiveActions.toggleMenu(button);
     }
   });
 
@@ -2791,20 +2781,6 @@
   listEl.addEventListener("keydown", EditForm.handleKeydown(renderActive));
   listEl.addEventListener("input", SnoozeForm.handleInput);
   listEl.addEventListener("keydown", SnoozeForm.handleKeydown);
-
-  // Close any open row-menu popover (see .row-menu in the CSS) when
-  // clicking outside of it, matching normal dropdown behavior.
-  document.addEventListener("click", (e) => {
-    document.querySelectorAll(".row-menu.open").forEach((menu) => {
-      if (!menu.contains(e.target)) {
-        menu.classList.remove("open");
-        $('[data-act="toggle-menu"]', menu)?.setAttribute(
-          "aria-expanded",
-          "false",
-        );
-      }
-    });
-  });
 
   /**
    * Rebuilds a fresh Active timer entry from a Trash or Archived item
@@ -3187,31 +3163,12 @@
     el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon, size));
   });
 
-  const appMenuEl = $(".app-menu");
-  const appMenuToggleEl = $("#app-menu-toggle");
-
-  /** @param {boolean} open */
-  function setAppMenuOpen(open) {
-    appMenuEl.classList.toggle("open", open);
-    appMenuToggleEl.setAttribute("aria-expanded", String(open));
-  }
-
-  appMenuToggleEl.addEventListener("click", () => {
-    setAppMenuOpen(!appMenuEl.classList.contains("open"));
-  });
-
-  // Close the header menu on outside click or Escape, like .row-menu.
-  document.addEventListener("click", (e) => {
-    if (!appMenuEl.contains(e.target)) setAppMenuOpen(false);
-  });
-  appMenuEl.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    setAppMenuOpen(false);
-    appMenuToggleEl.focus();
-  });
+  // Opened/closed (including on outside click and Escape) by the
+  // popover attribute; menu items only need to close it on choice.
+  const appMenuPopoverEl = $("#app-menu-popover");
 
   $("#export-data").addEventListener("click", () => {
-    setAppMenuOpen(false);
+    appMenuPopoverEl.hidePopover();
     Backup.exportToFile();
   });
 
@@ -3223,7 +3180,7 @@
   const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
   $("#import-data").addEventListener("click", () => {
-    setAppMenuOpen(false);
+    appMenuPopoverEl.hidePopover();
     // Reset so picking the same file again still fires "change".
     importFileEl.value = "";
     importFileEl.click();

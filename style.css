@@ -86,11 +86,10 @@ h1 {
 }
 
 /* Page-level menu (Export/Import) in the header's otherwise empty right
-   side. Same open/close mechanism as .row-menu (an .open class
-   toggled by the script), but right-aligned under its toggle since
-   it sits at the page's right edge. */
+   side. Same open/close mechanism as .row-menu (a popover opened by its
+   toggle's popovertarget), but right-aligned under its toggle since it
+   sits at the page's right edge. */
 .app-menu {
-  position: relative;
   margin-left: auto;
 }
 
@@ -103,15 +102,16 @@ h1 {
   justify-content: center;
 }
 
+/* Popovers render in the top layer, so they're placed against their
+   toggle (the implicit anchor set by popovertarget) rather than via
+   position: absolute in a positioned ancestor. inset/margin reset the
+   UA popover styles that would otherwise center it in the viewport. */
 .app-menu-popover {
-  display: none;
   flex-direction: column;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 4px;
-  /* Above .sticky-form's z-index: 1, which it overlaps when opened. */
-  z-index: 2;
+  inset: auto;
+  margin: 4px 0 0;
+  position-area: bottom span-left;
+  color: inherit;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -120,7 +120,7 @@ h1 {
   box-shadow: 0 4px 12px var(--shadow);
 }
 
-.app-menu.open .app-menu-popover {
+.app-menu-popover:popover-open {
   display: flex;
 }
 
@@ -142,7 +142,7 @@ h1 {
   background: var(--hover-bg);
 }
 
-.app-menu.open > button {
+.app-menu:has(:popover-open) > button {
   background: var(--hover-bg);
 }
 
@@ -721,24 +721,23 @@ details[open] > .list-summary::before {
    separate DOM nodes, never the same buttons reparented via CSS. */
 .row-menu {
   display: none;
-  position: relative;
 }
 
-/* Floats over the row instead of pushing Delete/other columns
-   around when opened — opening the menu must not reflow the row.
-   Centered under the toggle (rather than right: 0, which aligns the
-   padded box edge, not the icon column inside it) so the stacked
-   Edit/Archive icons form one visual column with the toggle's own
-   icon regardless of this popover's padding. */
+/* Floats over the row (a popover, in the top layer) instead of pushing
+   Delete/other columns around when opened — opening the menu must not
+   reflow the row. Centered under the toggle (rather than aligned to one
+   edge, which would align the padded box edge, not the icon column
+   inside it) so the stacked Edit/Archive icons form one visual column
+   with the toggle's own icon regardless of this popover's padding.
+   overflow: visible keeps the items' tooltips from being clipped by
+   the UA popover style's overflow: auto. */
 .row-menu-popover {
-  display: none;
   flex-direction: column;
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-top: 4px;
-  z-index: 5;
+  inset: auto;
+  margin: 4px 0 0;
+  position-area: bottom;
+  overflow: visible;
+  color: inherit;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -747,13 +746,13 @@ details[open] > .list-summary::before {
   box-shadow: 0 4px 12px var(--shadow);
 }
 
-.row-menu.open .row-menu-popover {
+.row-menu-popover:popover-open {
   display: flex;
 }
 
 /* Make the open state obvious at a glance, matching the neutral
    (non-accent) hover tint already used for .tag-filter-chip. */
-.row-menu.open > button {
+.row-menu:has(:popover-open) > button {
   background: var(--hover-bg);
 }
 
