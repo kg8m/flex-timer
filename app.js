@@ -2060,6 +2060,14 @@
       .filter((t) => TagFilter.matches(t, timersTagFilter))
       .sort((a, b) => a.endAt - b.endAt);
 
+    // Blur first, since removing a row that holds focus makes Chrome
+    // jump the page's scroll position (seen only since rows contain
+    // popovers placed with CSS anchor positioning). restoreFocus()
+    // below puts focus back if it was in an input of a rebuilt row.
+    if (listEl.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+
     const timerEls = listEl.querySelectorAll(".timer:not(.list-header)");
     for (const timerEl of timerEls) {
       timerEl.remove();
