@@ -581,6 +581,15 @@ details[open] > .list-summary::before {
   opacity: 0.7;
 }
 
+/* Set the header apart from the rows. Drawn on the first row rather than
+   as the header's border-bottom, which the header's opacity would dim.
+   Active rows sit right after their header in #timers, while Archive and
+   Trash rows sit in a list element after theirs. */
+.timer.list-header + .timer,
+.timer.list-header + * > .timer:first-child {
+  border-top: 2px solid var(--muted);
+}
+
 /* Set (formatTimerLabel — same content and 137px width as Archive's
    Set column, see .set-archived above) and Purges In (84px = 68px
    measured max content for "00:04:59"/"00:05:00", the longest values
