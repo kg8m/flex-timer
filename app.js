@@ -2113,18 +2113,30 @@
     timersHeaderEl.style.display = sorted.length ? "" : "none";
     timersFooterEl.style.display = timers.length ? "" : "none";
 
+    // endAt of the last non-paused row, for marking where Ends At's date
+    // changes. Paused rows are skipped: their endAt is stale (Ends At
+    // shows "--:--:--"), so they neither get nor reset the mark.
+    /** @type {number|null} */
+    let prevEndAt = null;
+
     for (const t of sorted) {
       const row = document.createElement("div");
       row.dataset.id = String(t.id);
 
+      const dayBreak =
+        !t.paused && prevEndAt !== null && !Clock.isSameDay(prevEndAt, t.endAt);
+      if (!t.paused) prevEndAt = t.endAt;
+
       if (t.id === editingId) {
         row.className = "timer editing";
+        row.classList.toggle("day-break", dayBreak);
         row.innerHTML = EditForm.html(t);
         listEl.appendChild(row);
         continue;
       }
 
       row.className = t.id === snoozingId ? "timer snoozing" : "timer";
+      row.classList.toggle("day-break", dayBreak);
       row.innerHTML = ActiveRow.html(t, Date.now());
 
       listEl.appendChild(row);

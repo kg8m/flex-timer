@@ -590,6 +590,13 @@ details[open] > .list-summary::before {
   border-top: 2px solid var(--muted);
 }
 
+/* First Active row whose Ends At falls on a different day than the row
+   above it (see renderActive()). Same color as the header's line but
+   thinner, so it doesn't stand out more than the header. */
+.timer.day-break {
+  border-top-color: var(--muted);
+}
+
 /* Set (formatTimerLabel — same content and 137px width as Archive's
    Set column, see .set-archived above) and Purges In (84px = 68px
    measured max content for "00:04:59"/"00:05:00", the longest values
