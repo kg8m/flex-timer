@@ -2044,6 +2044,35 @@
     }
   }
 
+  // Natural ("Task 2" before "Task 10"), case-insensitive title order.
+  const titleCollator = new Intl.Collator(undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
+
+  /**
+   * Active list order: end time ascending, and for timers ending at the
+   * same time, titled ones in title order followed by untitled ones.
+   * Remaining ties go longest run (endAt - createdAt) first, which with
+   * an equal endAt is simply the oldest createdAt first.
+   *
+   * @param {ActiveTimer} a
+   * @param {ActiveTimer} b
+   * @returns {number}
+   */
+  function compareActiveTimers(a, b) {
+    if (a.endAt !== b.endAt) return a.endAt - b.endAt;
+
+    if (a.title && b.title) {
+      const byTitle = titleCollator.compare(a.title, b.title);
+      if (byTitle !== 0) return byTitle;
+    } else if (a.title || b.title) {
+      return a.title ? -1 : 1;
+    }
+
+    return a.createdAt - b.createdAt;
+  }
+
   /** Fully rebuilds the Active list (`#timers`) from `timers`. */
   function renderActive() {
     const savedFocus = captureFocus(listEl);
@@ -2055,10 +2084,10 @@
       timersTagFilterExpanded,
     );
 
-    // sort by end time ascending
+    // sort by end time ascending; see compareActiveTimers() for ties
     const sorted = [...timers]
       .filter((t) => TagFilter.matches(t, timersTagFilter))
-      .sort((a, b) => a.endAt - b.endAt);
+      .sort(compareActiveTimers);
 
     // Blur first, since removing a row that holds focus makes Chrome
     // jump the page's scroll position (seen only since rows contain
