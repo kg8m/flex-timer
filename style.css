@@ -636,6 +636,17 @@ details[open] > .list-summary::before {
   text-align: left;
 }
 
+/* With tags, the row leaves more room above the title's text than below
+   the tag pills: the title line's half-leading and the gap between the
+   font's ascent and cap height add 6px above that nothing adds below the
+   pills (measured: 16px from the row line to the cap tops vs. 10px from
+   the pills to the next row line). Shift the title up by half that so
+   both sides match, keeping the row's total spacing as is. */
+.title:has(.tags) {
+  position: relative;
+  top: -3px;
+}
+
 .title-main {
   display: flex;
   align-items: center;
